@@ -82,7 +82,7 @@ The agent server also reads these variables. Leave them unset for a local in-mem
 | `GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY` | `app/fast_api_app.py` | `true` or `1` exports traces |
 | `SESSION_SERVICE_URI` | `app/app_utils/services.py` | Session backend URI |
 | `GOOGLE_CLOUD_AGENT_ENGINE_ID` | `app/app_utils/services.py`, `app/app_utils/a2a.py` | Vertex AI sessions, and the engine id used to build the card URL |
-| `GOOGLE_CLOUD_AGENT_ENGINE_LOCATION` | `app/app_utils/services.py`, `app/app_utils/a2a.py` | Agent engine region (`us-east1` when unset for the card URL) |
+| `GOOGLE_CLOUD_AGENT_ENGINE_LOCATION` | `app/app_utils/services.py`, `app/app_utils/a2a.py` | Agent engine region (`us-east1` when unset) |
 | `LOGS_BUCKET_NAME` | `app/app_utils/services.py` | Cloud Storage bucket for artifacts |
 | `AGENT_VERSION` | `app/app_utils/a2a.py` | Version on the agent card (default `0.1.0`; the image also sets it from a build arg) |
 

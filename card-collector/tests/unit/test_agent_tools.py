@@ -30,6 +30,52 @@ def test_list_cards():
         assert result[0]["id"] == "card_001"
 
 
+def test_list_cards_empty_document():
+    with patch("app.agent._get_firestore_client") as mock_client:
+        mock_db = MagicMock()
+        mock_client.return_value = mock_db
+        empty_doc = MagicMock()
+        empty_doc.id = "card_empty"
+        empty_doc.to_dict.return_value = None
+        filled_doc = MagicMock()
+        filled_doc.id = "card_001"
+        filled_doc.to_dict.return_value = {"name": "Ignis Drake", "element": "Fire"}
+        mock_db.collection.return_value.limit.return_value.stream.return_value = [
+            empty_doc,
+            filled_doc,
+        ]
+
+        result = list_cards(limit=2)
+        assert result == [
+            {"id": "card_empty"},
+            {"name": "Ignis Drake", "element": "Fire", "id": "card_001"},
+        ]
+
+
+def test_list_cards_filters_capitalize_element_and_rarity():
+    with patch("app.agent._get_firestore_client") as mock_client:
+        mock_db = MagicMock()
+        mock_client.return_value = mock_db
+        query = mock_db.collection.return_value
+        query.where.return_value = query
+        mock_doc = MagicMock()
+        mock_doc.id = "card_001"
+        mock_doc.to_dict.return_value = {
+            "name": "Ignis Drake",
+            "element": "Fire",
+            "rarity": "Legendary",
+        }
+        query.limit.return_value.stream.return_value = [mock_doc]
+
+        result = list_cards(element="fire", rarity="legendary", limit=5)
+
+        query.where.assert_any_call("element", "==", "Fire")
+        query.where.assert_any_call("rarity", "==", "Legendary")
+        query.limit.assert_called_once_with(5)
+        assert result[0]["id"] == "card_001"
+        assert result[0]["name"] == "Ignis Drake"
+
+
 def test_get_card():
     with patch("app.agent._get_firestore_client") as mock_client:
         mock_db = MagicMock()

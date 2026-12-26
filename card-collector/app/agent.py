@@ -82,7 +82,8 @@ def list_cards(
     docs = query.limit(limit).stream()
     cards = []
     for doc in docs:
-        data = doc.to_dict()
+        # Firestore returns None for a document that exists but has no fields.
+        data = doc.to_dict() or {}
         data["id"] = doc.id
         cards.append(data)
     return cards
